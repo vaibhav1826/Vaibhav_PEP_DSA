@@ -1,45 +1,122 @@
 # SplitIt: Debt Simplifier CLI
 
-SplitIt is a lightweight Java command-line app that helps a group settle shared expenses with the minimum number of money transfers possible.
+SplitIt is a lightweight C++/Java command-line application that helps groups settle shared expenses using the minimum number of money transfers possible.
 
 ## How It Works
 
-My code has 2 main parts:
+The solution consists of two major parts:
 
-### 1. Net balance tracking
+---
 
-The app stores everyone in a `HashMap<String, Integer>` called `Balance`.
+## 1. Net Balance Tracking
 
-- If a person pays money, their balance decreases because money is being reduced for them.
-- If a person receives money, their balance increases.
+The application stores each person's net balance using a:
 
-This means we don't need to remember each transaction only net amoumt.
+```cpp
+unordered_map<string, long long> balance;
+```
 
-### 2. Greedy settlement with priority queues
+or in Java:
 
-When you choose to settle, we split `Balance HashMap` into two `Priority Queues`:
+```java
+HashMap<String, Integer> Balance
+```
 
-- `give` queue: people with negative balance, meaning they will get money because they gave it before to someone.
-- `take` queue: people with positive balance, meaning they will give money ( So we take from them).
+For every transaction:
 
-`Give` queue follow min-heap(smallest at top) and `Take` queue follow max-heap.
+- The sender's balance decreases.
+- The receiver's balance increases.
 
-## Settlement Logic
+This allows us to store only the final net amount for each person instead of tracking every individual debt chain.
 
-The settlement step works like this:
+### Meaning of Balance
 
-1. Take the top from `Take` (+ve balance) queue and from `Give`(-ve balance) queue.
-2. Find the smaller amount between what one owes and what the other is owed.
-3. Transfer that amount.
-4. Update both balances.
-5. Put them back into the queue if they still have a remaining balance.
-6. Repeat until the balances becomes zero.
+- **Negative Balance** → Person needs to pay money.
+- **Positive Balance** → Person should receive money.
+- **Zero Balance** → Already settled.
 
-This greedy strategy reduces the total number of transactions needed to settle transaction.
+---
 
-## Features
+## 2. Greedy Settlement Using Priority Queues
 
-- Add new transactions between two people.
-- View the current balance map.
-- Settle all debts optimally.
-- Clear balances after settlement.
+After calculating net balances, the balances are divided into two priority queues:
+
+### Payer Queue
+
+Contains people with negative balances.
+
+These people need to pay money.
+
+### Receiver Queue
+
+Contains people with positive balances.
+
+These people should receive money.
+
+The queues help efficiently select:
+
+- The person who owes the most.
+- The person who should receive the most.
+
+---
+
+# Settlement Logic
+
+The settlement process works greedily:
+
+1. Take the top payer and top receiver.
+2. Transfer the minimum possible amount between them.
+3. Update both balances.
+4. If someone still has remaining balance, push them back into the queue.
+5. Repeat until all balances become zero.
+
+This approach removes unnecessary intermediate transactions and significantly reduces the total number of money transfers.
+
+---
+
+# Example
+
+Instead of:
+
+```text
+Tom → Jerry → Spike
+```
+
+The algorithm simplifies it to:
+
+```text
+Tom → Spike
+```
+
+This removes unnecessary middle transactions.
+
+---
+
+# Time Complexity
+
+- Balance Calculation: **O(N)**
+- Heap Operations: **O(P log P)**
+
+Where:
+
+- `N` = number of transactions
+- `P` = number of people
+
+Overall complexity:
+
+```text
+O(N + P log P)
+```
+
+which is highly efficient for large inputs.
+
+---
+
+# Features
+
+- Add transactions between people
+- View current balances
+- Minimize total cash flow
+- Settle debts optimally
+- Interactive CLI-based interface
+- Efficient heap-based greedy algorithm
